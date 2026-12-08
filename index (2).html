@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BUSINESS EMPIRE 5.0</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#080c15;color:#f5f2e9;font-family:Arial,sans-serif}
+button{border:0;cursor:pointer;color:white;font-weight:bold;touch-action:manipulation}
+button:focus{outline:none}
+button:active{transform:scale(.96)}
+header{height:65px;background:#111b2b;border-bottom:1px solid #55452b;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:5}
+.logo{font-weight:1000;color:#f3c66b;font-size:16px;letter-spacing:1px}
+.balance{color:#ffdf93;font-weight:bold}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+nav{width:180px;flex-shrink:0;background:#0c1421;padding:10px;overflow-y:auto;border-right:1px solid #28364a}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:#aebdd0;padding:12px 10px;margin:3px 0;border-radius:9px;font-size:13px}
+nav button.active,nav button:hover{background:linear-gradient(100deg,#76501c,#c3933e);color:white}
+main{padding:18px;flex:1;min-width:0;max-width:1200px;margin:auto}
+.screen{display:none;animation:fade .2s}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+h1{font-size:25px;margin:5px 0 17px}
+h2{font-size:18px}
+.muted{font-size:12px;color:#91a3bb;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat,.card{background:linear-gradient(145deg,#1b2b42,#101a2a);border:1px solid #344761;border-radius:14px;padding:14px}
+.stat span{color:#9fb0c6;font-size:11px}
+.stat b{display:block;color:#f7d58d;font-size:19px;margin-top:7px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:11px}
+.card h3{font-size:15px;margin:9px 0 5px}
+.card p{color:#a9b9ce;font-size:12px;line-height:1.5;min-height:28px}
+.emoji{font-size:32px}
+.price{color:#ffdb8c;font-size:20px;font-weight:900;margin:9px 0}
+.buy,.gold{background:linear-gradient(100deg,#94611d,#e6bb5c);color:#211708;border-radius:9px;padding:11px;width:100%;margin-top:7px}
+.blue{background:#263e5b;border-radius:9px;padding:11px;margin:4px}
+.panel{background:linear-gradient(140deg,#1b2c43,#101827);border:1px solid #3b506b;border-radius:16px;padding:16px;margin-bottom:14px}
+.clickbox{text-align:center;padding:22px;background:radial-gradient(circle,#253d5c,#101a2c 70%);border:1px solid #4b5d78;border-radius:18px;position:relative;overflow:hidden}
+.coin{width:155px;height:155px;border-radius:50%;font-size:58px;color:#86530f;background:radial-gradient(circle at 35% 30%,#fff1bd,#ffd05d 45%,#a56b19 80%);border:7px solid #ffe6a0;box-shadow:0 0 28px #e9b84b55,inset 0 0 15px white;touch-action:manipulation}
+.coin:active{transform:scale(.91)}
+.city{height:235px;position:relative;overflow:hidden;border-radius:15px;background:linear-gradient(#101d3a,#3b5269 75%,#111827)}
+.skyline{position:absolute;bottom:35px;width:100%;height:175px;display:flex;align-items:end;justify-content:space-around}
+.tower{width:10%;border:1px solid #63748c;background:linear-gradient(90deg,#17253b,#465b74,#17253b);position:relative}
+.tower:after{content:"";position:absolute;inset:8px;background:repeating-linear-gradient(0deg,transparent 0 13px,#f6ca6555 14px 18px),repeating-linear-gradient(90deg,transparent 0 10px,#f6ca6555 11px 14px)}
+.road{height:35px;position:absolute;bottom:0;width:100%;background:#10151e;border-top:2px solid #65768a}
+.road:after{content:"";position:absolute;top:15px;width:100%;border-top:2px dashed #f6d58b}
+input{background:#0b1422;border:1px solid #40516b;border-radius:8px;padding:12px;color:white;width:100%;margin:7px 0}
+.notice{background:#172b40;border-radius:9px;padding:11px;color:#c8d8e9;font-size:12px;margin:10px 0}
+.progress{height:8px;background:#09111d;border-radius:9px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#a36c24,#ffdf83)}
+footer{text-align:center;color:#667993;font-size:11px;padding:20px}
+@media(max-width:700px){
+ .layout{display:block}
+ nav{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #28364a;padding:7px;gap:4px}
+ nav button{min-width:105px;text-align:center;font-size:11px;padding:11px 6px}
+ main{padding:12px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ h1{font-size:22px}
+ .coin{width:140px;height:140px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">👑 BUSINESS EMPIRE <span style="color:white">5.0</span></div>
+ <div class="balance" id="topMoney">$0</div>
+</header>
+<div class="layout">
+<nav id="nav">
+<button class="active" onclick="go('home',this)">🏠 Главная</button>
+<button onclick="go('business',this)">🏢 Бизнес</button>
+<button onclick="go('city',this)">🌆 Город</button>
+<button onclick="go('exchange',this)">📈 Биржа</button>
+<button onclick="go('garage',this)">🚘 Гараж</button>
+<button onclick="go('bank',this)">🏦 Банк</button>
+<button onclick="go('realty',this)">🏘️ Недвижимость</button>
+<button onclick="go('vip',this)">💎 VIP</button>
+<button onclick="go('quests',this)">🎯 Задания</button>
+<button onclick="go('airport',this)">✈️ Аэропорт NEW</button>
+<button onclick="go('lab',this)">🧪 Лаборатория NEW</button>
+<button onclick="go('logistics',this)">📦 Логистика NEW</button>
+<button onclick="go('contracts',this)">🤝 Контракты NEW</button>
+<button onclick="go('energy',this)">⚡ Энергетика NEW</button>
+<button onclick="go('auction',this)">🏛️ Аукцион NEW</button>
+<button onclick="go('achievements',this)">🏆 Достижения</button>
+<button onclick="go('admin',this)">👑 Админ</button>
+</nav>
+<main>
+
+<section id="home" class="screen active">
+<h1>Твоя империя</h1>
+<div class="stats">
+<div class="stat"><span>Баланс</span><b id="balance">$0</b></div>
+<div class="stat"><span>Доход / сек</span><b id="income">$0</b></div>
+<div class="stat"><span>Уровень</span><b id="level">1</b></div>
+<div class="stat"><span>Алмазы</span><b id="gemsHome">0 💎</b></div>
+</div>
+<div class="clickbox">
+<div class="muted">НАЖИМАЙ И СТАНОВИСЬ МАГНАТОМ</div><br>
+<button class="coin" onclick="clickMoney()">＄</button>
+<p>+<b id="clickValue">1</b>$ за нажатие</p>
+<div class="muted">Всего заработано: <span id="earned">$0</span></div>
+</div>
+<h2>⚡ Быстрые улучшения</h2>
+<div class="cards" id="quick"></div>
+</section>
+
+<section id="business" class="screen">
+<h1>🏢 Бизнес-империя</h1><p class="muted">Твои компании приносят постоянный доход.</p>
+<div class="cards" id="businessCards"></div>
+</section>
+
+<section id="city" class="screen">
+<h1>🌆 GOLD CITY</h1>
+<div class="city"><div class="skyline">
+<div class="tower" style="height:60%"></div><div class="tower" style="height:90%"></div><div class="tower" style="height:55%"></div><div class="tower" style="height:100%"></div><div class="tower" style="height:75%"></div><div class="tower" style="height:85%"></div><div class="tower" style="height:65%"></div>
+</div><div class="road"></div></div>
+<div class="notice" id="cityInfo">Твой город растёт вместе с империей.</div>
+<div class="cards" id="cityCards"></div>
+</section>
+
+<section id="exchange" class="screen">
+<h1>📈 Фондовая биржа</h1>
+<div class="notice">Это игровая симуляция виртуальных активов. Цены меняются в процессе игры.</div>
+<div class="cards" id="stocks"></div>
+</section>
+
+<section id="garage" class="screen">
+<h1>🚘 Автосалон и гараж</h1>
+<div class="stats"><div class="stat"><span>Машин</span><b id="carCount">0</b></div><div class="stat"><span>Стоимость гаража</span><b id="garageValue">$0</b></div></div>
+<div class="cards" id="cars"></div>
+</section>
+
+<section id="bank" class="screen">
+<h1>🏦 GOLD BANK</h1>
+<div class="panel"><h2>Депозит</h2><p class="muted">Игровой депозит приносит 2% за минуту.</p>
+<div class="price" id="deposit">$0</div>
+<input id="depositAmount" type="number" min="1" placeholder="Сумма для вклада">
+<button class="gold" onclick="bankDeposit()">Положить деньги</button>
+<button class="blue" onclick="bankWithdraw()">Забрать депозит</button></div>
+</section>
+
+<section id="realty" class="screen">
+<h1>🏘️ Недвижимость</h1><div class="cards" id="properties"></div>
+</section>
+
+<section id="vip" class="screen">
+<h1>💎 VIP CLUB</h1>
+<div class="cards" id="vipCards"></div>
+</section>
+
+<section id="quests" class="screen">
+<h1>🎯 Задания</h1><div class="cards" id="questCards"></div>
+</section>
+
+<section id="airport" class="screen">
+<h1>✈️ Международный аэропорт</h1>
+<div class="panel"><h2>Авиакомпания GOLD AIR</h2>
+<p class="muted">Покупай самолёты, запускай рейсы и получай доход.</p>
+<div class="stats"><div class="stat"><span>Самолётов</span><b id="planeCount">0</b></div><div class="stat"><span>Доход рейсов</span><b id="planeIncome">$0</b></div></div>
+</div>
+<div class="cards" id="planes"></div>
+</section>
+
+<section id="lab" class="screen">
+<h1>🧪 Научная лаборатория</h1>
+<div class="notice">Исследования дают постоянные игровые бонусы.</div>
+<div class="stats"><div class="stat"><span>Исследования</span><b id="researchCount">0</b></div><div class="stat"><span>Усиление клика</span><b id="researchBoost">x1</b></div></div>
+<div class="cards" id="research"></div>
+</section>
+
+<section id="logistics" class="screen">
+<h1>📦 Логистическая компания</h1>
+<div class="panel"><h2>Международные перевозки</h2><p class="muted">Покупай транспорт для доставки грузов и развития сети.</p>
+<div class="stats"><div class="stat"><span>Транспорт</span><b id="truckCount">0</b></div><div class="stat"><span>Доход / сек</span><b id="truckIncome">$0</b></div></div>
+</div>
+<div class="cards" id="trucks"></div>
+</section>
+
+<section id="contracts" class="screen">
+<h1>🤝 Контракты корпораций</h1>
+<p class="muted">Выполняй заказы и получай дополнительные награды.</p>
+<div class="cards" id="contractCards"></div>
+</section>
+
+<section id="energy" class="screen">
+<h1>⚡ Энергетическая корпорация</h1>
+<div class="panel"><h2>Собственная электросеть</h2><p class="muted">Энергетические объекты увеличивают общий доход.</p>
+<div class="stats"><div class="stat"><span>Энергостанций</span><b id="powerCount">0</b></div><div class="stat"><span>Доход / сек</span><b id="powerIncome">$0</b></div></div></div>
+<div class="cards" id="powerPlants"></div>
+</section>
+
+<section id="auction" class="screen">
+<h1>🏛️ Имперский аукцион</h1>
+<div class="notice">Редкие игровые предметы. Каждый предмет можно купить один раз.</div>
+<div class="cards" id="auctionItems"></div>
+</section>
+
+<section id="achievements" class="screen">
+<h1>🏆 Достижения</h1><div class="cards" id="achievementCards"></div>
+</section>
+
+<section id="admin" class="screen">
+<h1>👑 Админ-панель</h1>
+<div class="notice">Локальное управление сохранением игры на этом устройстве.</div>
+<div class="panel">
+<h3>💰 Добавить деньги</h3><input id="adminMoney" type="number" placeholder="Сумма">
+<button class="gold" onclick="adminAdd()">Добавить деньги</button>
+<h3>💎 Добавить алмазы</h3><input id="adminGems" type="number" placeholder="Количество">
+<button class="gold" onclick="adminGem()">Добавить алмазы</button>
+<h3>⚙️ Управление империей</h3>
+<button class="blue" onclick="adminVIP()">Активировать VIP</button>
+<button class="blue" onclick="adminBoost()">Увеличить доход x2</button>
+<button class="blue" onclick="adminLevel()">Добавить уровень</button>
+<button class="blue" onclick="save();alert('Игра сохранена!')">Сохранить игру</button>
+<button class="blue" onclick="resetGame()">Сбросить прогресс</button>
+<div class="notice">VIP: <b id="vipStatus">Нет</b> | Алмазы: <b id="gems">0</b></div>
+</div>
+</section>
+</main>
+</div>
+<footer>BUSINESS EMPIRE GOLD CITY 5.0 • Автосохранение</footer>
+</div>
+
+<script>
+const D={
+money:0,earned:0,clicks:0,clickValue:1,income:0,level:1,gems:0,
+deposit:0,vip:false,boost:1,businesses:[],cars:[],properties:[],
+planes:[],research:[],trucks:[],power:[],auction:[],contracts:[],
+stocks:{BTC:1000,ETH:500,SOL:150,GLD:50},lastTick:Date.now()
+};
+let s;
+try{s={...D,...JSON.parse(localStorage.getItem('businessEmpire50')||'{}')}}catch(e){s={...D}}
+const business=[
+['☕','Кофейня',100,2],['🍔','Фастфуд',500,8],['🏪','Супермаркет',2000,25],
+['🏨','Отель',10000,100],['🏦','Финансовая компания',50000,450],
+['🏭','Завод',200000,1800],['🚀','Технологическая корпорация',1000000,9000],
+['🛢️','Нефтяная компания',5000000,40000]
+];
+const car=[
+['🚗','Городской автомобиль',5000],['🚙','Внедорожник',25000],
+['🏎️','Спорткар',80000],['🏁','Суперкар',250000],['🚘','Лимузин',600000]
+];
+const property=[
+['🏠','Квартира',10000,35],['🏡','Загородный дом',50000,180],
+['🏢','Бизнес-центр',250000,1000],['🏰','Особняк',1000000,5000]
+];
+const plane=[
+['🛩️','Частный самолёт',250000,500],['✈️','Пассажирский самолёт',1000000,2500],
+['🛫','Международный лайнер',5000000,14000],['🛬','Сверхзвуковой лайнер',20000000,65000]
+];
+const research=[
+['🔬','Автоматизация',5000,'Увеличивает доход на 10%'],
+['🧠','Искусственный интеллект',25000,'Увеличивает доход на 20%'],
+['⚙️','Новая технология',100000,'Увеличивает доход на 30%'],
+['🌐','Глобальная сеть',500000,'Увеличивает доход на 50%']
+];
+const truck=[
+['🚚','Грузовой фургон',15000,60],['🚛','Большой грузовик',90000,450],
+['🚢','Грузовой корабль',600000,3000],['🚂','Товарный поезд',3000000,15000]
+];
+const power=[
+['☀️','Солнечная станция',20000,100],['💨','Ветряная станция',100000,550],
+['💧','Гидроэлектростанция',750000,4500],['⚛️','Атомная станция',5000000,35000]
+];
+const auction=[
+['👑','Золотая корона',250000,'Постоянный бонус к клику'],
+['💎','Алмазный сейф',750000,'Особая коллекционная вещь'],
+['🏆','Кубок магната',2000000,'Редкий трофей'],
+['🪙','Золотой резерв',5000000,'Эксклюзивный предмет']
+];
+const quest=[
+['Первый капитал','Заработай 100$',100,150,'earned'],
+['Кликер-мастер','Сделай 50 нажатий',50,500,'clicks'],
+['Предприниматель','Купи 3 бизнеса',3,1500,'businesses'],
+['Автолюбитель','Купи автомобиль',1,1000,'cars'],
+['Магнат','Достигни уровня 5',5,5000,'level']
+];
+function save(){s.lastTick=Date.now();localStorage.setItem('businessEmpire50',JSON.stringify(s))}
+function fmt(n){return '$'+Math.floor(n).toLocaleString('ru-RU')}
+function go(id,b){
+document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+if(b)b.classList.add('active');render();
+}
+function clickMoney(){
+let n=s.clickValue*s.boost*(1+s.research.length*.1);
+s.money+=n;s.earned+=n;s.clicks++;
+s.level=Math.max(s.level,Math.floor(s.earned/5000)+1);
+const c=document.querySelector('.coin');
+c.animate([{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:130});
+let p=document.createElement('span');p.textContent='+'+fmt(n);
+p.style.cssText='position:absolute;left:45%;top:50%;color:#ffdf8c;font-weight:bold;pointer-events:none;animation:pop .7s forwards';
+document.querySelector('.clickbox').appendChild(p);setTimeout(()=>p.remove(),700);
+render();save();
+}
+let anim=document.createElement('style');anim.textContent='@keyframes pop{to{transform:translateY(-65px);opacity:0}}';document.head.appendChild(anim);
+function purchase(arr,i,price,inc=0){
+if(s.money<price){alert('Недостаточно денег!');return false}
+if(arr.includes(i)){alert('Уже куплено!');return false}
+s.money-=price;arr.push(i);if(inc)s.income+=inc;
+render();save();return true;
+}
+function cards(id,list,arr,type){
+document.getElementById(id).innerHTML=list.map((o,i)=>{
+let owned=arr.includes(i),inc=o[3]||0;
+return `<div class="card"><div class="emoji">${o[0]}</div><h3>${o[1]}</h3><p>${inc?'Доход: '+fmt(inc)+'/сек':'Эксклюзивный объект'}</p><div class="price">${fmt(o[2])}</div>${owned?'<div class="notice">✓ Куплено</div>':`<button class="buy" onclick="buyItem('${type}',${i})">Купить</button>`}</div>`;
+}).join('');
+}
+function buyItem(type,i){
+let config={
+business:[business,s.businesses,true],
+car:[car,s.cars,false],
+property:[property,s.properties,true],
+plane:[plane,s.planes,true],
+truck:[truck,s.trucks,true],
+power:[power,s.power,true],
+auction:[auction,s.auction,false]
+}[type];
+let o=config[0][i];
+if(purchase(config[1],i,o[2],config[2]?o[3]:0)){
+if(type==='auction'&&i===0)s.clickValue*=2;
+save();render();
+}
+}
+function bankDeposit(){
+let n=Number(document.getElementById('depositAmount').value);
+if(n>0&&n<=s.money){s.money-=n;s.deposit+=n;render();save()}
+else alert('Проверь сумму!');
+}
+function bankWithdraw(){s.money+=s.deposit;s.deposit=0;render();save()}
+function adminAdd(){let n=Number(document.getElementById('adminMoney').value);if(n>0){s.money+=n;render();save()}}
+function adminGem(){let n=Number(document.getElementById('adminGems').value);if(n>0){s.gems+=n;render();save()}}
+function adminVIP(){s.vip=true;s.boost=Math.max(2,s.boost);render();save()}
+function adminBoost(){s.boost*=2;render();save();alert('Доход увеличен!')}
+function adminLevel(){s.level++;render();save()}
+function resetGame(){if(confirm('Удалить всё сохранение и начать заново?')){localStorage.removeItem('businessEmpire50');location.reload()}}
+function upgradeClick(){
+let cost=s.clickValue*100;
+if(s.money>=cost){s.money-=cost;s.clickValue*=2;render();save()}else alert('Недостаточно денег!');
+}
+function buyVIP(){
+if(s.vip){alert('VIP уже активен');return}
+if(s.gems>=100){s.gems-=100;s.vip=true;s.boost=2;render();save()}
+else alert('Нужно 100 алмазов. Их можно добавить в админ-панели.');
+}
+function completeContract(i){
+if(s.contracts.includes(i))return;
+let rewards=[2500,10000,50000,150000];
+s.contracts.push(i);s.money+=rewards[i];render();save();
+}
+function buyResearch(i){
+if(s.research.includes(i))return;
+if(s.money<research[i][2]){alert('Недостаточно денег!');return}
+s.money-=research[i][2];s.research.push(i);render();save();
+}
+function render(){
+const put=(id,v)=>{let e=document.getElementById(id);if(e)e.textContent=v};
+put('topMoney',fmt(s.money));put('balance',fmt(s.money));
+put('income',fmt(s.income*s.boost*(1+s.research.length*.1))+'/сек');
+put('level',s.level);put('earned',fmt(s.earned));
+put('clickValue',s.clickValue*s.boost*(1+s.research.length*.1));
+put('gemsHome',s.gems+' 💎');put('gems',s.gems);
+put('vipStatus',s.vip?'АКТИВЕН':'Нет');
+put('deposit',fmt(s.deposit));put('carCount',s.cars.length);
+put('garageValue',fmt(s.cars.reduce((a,i)=>a+car[i][2],0)));
+put('planeCount',s.planes.length);put('planeIncome',fmt(s.planes.reduce((a,i)=>a+plane[i][3],0))+'/сек');
+put('truckCount',s.trucks.length);put('truckIncome',fmt(s.trucks.reduce((a,i)=>a+truck[i][3],0))+'/сек');
+put('powerCount',s.power.length);put('powerIncome',fmt(s.power.reduce((a,i)=>a+power[i][3],0))+'/сек');
+put('researchCount',s.research.length);put('researchBoost','x'+(1+s.research.length*.1).toFixed(1));
+cards('businessCards',business,s.businesses,'business');
+cards('cars',car,s.cars,'car');cards('properties',property,s.properties,'property');
+cards('planes',plane,s.planes,'plane');cards('trucks',truck,s.trucks,'truck');
+cards('powerPlants',power,s.power,'power');cards('auctionItems',auction,s.auction,'auction');
+document.getElementById('quick').innerHTML=`
+<div class="card"><div class="emoji">👆</div><h3>Усиление клика</h3><p>Увеличь доход за нажатие.</p><div class="price">${fmt(s.clickValue*100)}</div><button class="buy" onclick="upgradeClick()">Улучшить</button></div>
+<div class="card"><div class="emoji">💎</div><h3>VIP-множитель</h3><p>Текущий множитель: x${s.boost}</p><button class="buy" onclick="go('vip')">VIP-клуб</button></div>`;
+document.getElementById('cityInfo').textContent='Уровень города: '+s.level+' • Компаний: '+s.businesses.length+' • Объектов: '+(s.properties.length+s.power.length);
+document.getElementById('cityCards').innerHTML=`<div class="card"><h3>🏙️ Развитие города</h3><p>Уровень: ${s.level}</p><div class="progress"><i style="width:${Math.min(100,s.level*5)}%"></i></div><p>Владений: ${s.businesses.length+s.properties.length+s.power.length}</p></div>`;
+
+document.getElementById('stocks').innerHTML=Object.entries(s.stocks).map(([name,price])=>{
+ const owned=(s.stockOwned&&s.stockOwned[name])||0;
+ return `<div class="card"><div class="emoji">📊</div><h3>${name}</h3><p>Цена одной акции</p><div class="price">${fmt(price)}</div><p>У тебя акций: ${owned}</p><button class="buy" onclick="tradeStock('${name}','buy')">Купить 1</button><button class="blue" onclick="tradeStock('${name}','sell')">Продать 1</button></div>`;
+}).join('');
+document.getElementById('vipCards').innerHTML=`
+ <div class="card"><div class="emoji">💎</div><h3>VIP CLUB</h3><p>VIP удваивает доход от кликов и бизнеса.</p><div class="price">100 💎</div><button class="buy" onclick="buyVIP()">${s.vip?'VIP активен':'Активировать VIP'}</button></div>
+ <div class="card"><div class="emoji">⚡</div><h3>Текущий множитель</h3><div class="price">x${s.boost}</div><p>Твой текущий множитель дохода.</p></div>`;
+document.getElementById('research').innerHTML=research.map((o,i)=>{
+ const owned=s.research.includes(i);
+ return `<div class="card"><div class="emoji">${o[0]}</div><h3>${o[1]}</h3><p>${o[3]}</p><div class="price">${fmt(o[2])}</div>${owned?'<div class="notice">✓ Изучено</div>':`<button class="buy" onclick="buyResearch(${i})">Исследовать</button>`}</div>`;
+}).join('');
+document.getElementById('questCards').innerHTML=quest.map((q,i)=>{
+ const value=q[4]==='businesses'?s.businesses.length:q[4]==='cars'?s.cars.length:s[q[4]];
+ const done=value>=q[2],claimed=(s.claimedQuests||[]).includes(i);
+ return `<div class="card"><div class="emoji">🎯</div><h3>${q[0]}</h3><p>${q[1]}</p><div class="progress"><i style="width:${Math.min(100,value/q[2]*100)}%"></i></div><p>${Math.min(value,q[2])} / ${q[2]}</p><div class="price">Награда: ${fmt(q[3])}</div>${claimed?'<div class="notice">✓ Получено</div>':`<button class="buy" ${done?'':'disabled'} onclick="claimQuest(${i})">${done?'Получить награду':'Выполни задание'}</button>`}</div>`;
+}).join('');
+const contractNames=['Малый заказ','Городской проект','Крупная поставка','Международный контракт'];
+const contractReq=[0,2,4,6];
+const contractReward=[2500,10000,50000,150000];
+document.getElementById('contractCards').innerHTML=contractNames.map((name,i)=>{
+ const done=s.businesses.length+s.properties.length+s.trucks.length>=contractReq[i]+1;
+ const claimed=s.contracts.includes(i);
+ return `<div class="card"><div class="emoji">🤝</div><h3>${name}</h3><p>Владей минимум ${contractReq[i]+1} объектами бизнеса, недвижимости или логистики.</p><div class="price">Награда: ${fmt(contractReward[i])}</div>${claimed?'<div class="notice">✓ Выполнено</div>':`<button class="buy" ${done?'':'disabled'} onclick="completeContract(${i})">${done?'Забрать награду':'Продолжить развитие'}</button>`}</div>`;
+}).join('');
+const ach=[
+ ['Первый заработок',s.earned>=100,'Заработай 100$'],
+ ['50 нажатий',s.clicks>=50,'Сделай 50 нажатий'],
+ ['Владелец бизнеса',s.businesses.length>=1,'Купи первый бизнес'],
+ ['Автопарк',s.cars.length>=3,'Купи 3 автомобиля'],
+ ['Империя',s.level>=10,'Достигни 10 уровня'],
+ ['VIP',s.vip,'Активируй VIP']
+];
+document.getElementById('achievementCards').innerHTML=ach.map(a=>`<div class="card"><div class="emoji">${a[1]?'🏆':'🔒'}</div><h3>${a[0]}</h3><p>${a[2]}</p><div class="notice">${a[1]?'✓ Получено':'Ещё не открыто'}</div></div>`).join('');
+}
+function tradeStock(name,action){
+ s.stockOwned=s.stockOwned||{};
+ const price=Number(s.stocks[name]||0);
+ if(action==='buy'){
+  if(s.money<price){alert('Недостаточно денег!');return}
+  s.money-=price;s.stockOwned[name]=(s.stockOwned[name]||0)+1;
+ }else{
+  if((s.stockOwned[name]||0)<1){alert('У тебя нет этой акции!');return}
+  s.stockOwned[name]--;s.money+=price;
+ }
+ render();save();
+}
+function claimQuest(i){
+ s.claimedQuests=s.claimedQuests||[];
+ if(s.claimedQuests.includes(i))return;
+ const q=quest[i];
+ const value=q[4]==='businesses'?s.businesses.length:q[4]==='cars'?s.cars.length:s[q[4]];
+ if(value<q[2]){alert('Задание ещё не выполнено!');return}
+ s.claimedQuests.push(i);s.money+=q[3];render();save();
+}
+function tick(){
+ const gain=s.income*s.boost*(1+s.research.length*.1);
+ if(gain>0){s.money+=gain;s.earned+=gain}
+ const now=Date.now();
+ if(!s.lastBankTick)s.lastBankTick=now;
+ if(s.deposit>0&&now-s.lastBankTick>=60000){
+  const minutes=Math.floor((now-s.lastBankTick)/60000);
+  s.deposit*=Math.pow(1.02,minutes);
+  s.lastBankTick+=minutes*60000;
+ }
+ Object.keys(s.stocks).forEach(k=>{
+  s.stocks[k]=Math.max(1,Math.round(s.stocks[k]*(0.97+Math.random()*0.06)));
+ });
+ render();save();
+}
+if(!Array.isArray(s.businesses))s.businesses=[];
+if(!Array.isArray(s.cars))s.cars=[];
+if(!Array.isArray(s.properties))s.properties=[];
+if(!Array.isArray(s.planes))s.planes=[];
+if(!Array.isArray(s.research))s.research=[];
+if(!Array.isArray(s.trucks))s.trucks=[];
+if(!Array.isArray(s.power))s.power=[];
+if(!Array.isArray(s.auction))s.auction=[];
+if(!Array.isArray(s.contracts))s.contracts=[];
+if(!Array.isArray(s.claimedQuests))s.claimedQuests=[];
+if(!s.stocks||typeof s.stocks!=='object')s.stocks={...D.stocks};
+s.stockOwned=s.stockOwned||{};
+if(typeof s.lastBankTick!=='number')s.lastBankTick=Date.now();
+render();
+save();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
